@@ -33,9 +33,11 @@ the mirror in a dgtl PR. Never edit the mirror first: the next sync overwrites i
 - **A recipe always renders the same audio.** Samples are stored as recipes, not audio, so a change
   to the engine that alters how an existing recipe sounds breaks the owner's library. Version the
   recipe instead, and keep old versions rendering.
-- **`Sample Forge.app`, `node_modules/`, `ui/dist/` and `.sample-forge/` are local and gitignored.**
-  The build bakes this folder's absolute path and the `node` that built it into `Info.plist`, so
-  rebuild after a pull that touches `native/` or after moving the folder.
+- **`Sample Forge.app`, `node_modules/`, `ui/dist/`, `dist/` and `.sample-forge/` are local and
+  gitignored.** `build:app` bakes this folder's absolute path and the `node` that built it into
+  `Info.plist`, so rebuild after a pull that touches `native/` or after moving the folder. To give
+  Sample Forge to another Mac, `npm run build:dmg` makes a self-contained app in
+  `dist/Sample-Forge-<version>.dmg` (its own universal node, not notarized).
 
 ## Before marking work complete
 
@@ -44,5 +46,6 @@ Report the exact commands and their output:
 - `npm test`, with the pass count (45; the token-drift test skips without `DGTL_REPO`). Run
   `DGTL_REPO=~/dgtl-main npm test` when you change `ui/dgtl-tokens.css`.
 - For a UI or `native/` change, also run `npm run build:app` and open the built app (the safe way,
-  above).
+  above). For a change to what the server loads, also run `npm run build:dmg` and open the app
+  inside the mounted image.
 - CI (`.github/workflows/test.yml`) runs `npm test` on Ubuntu; it must be green before merging.
