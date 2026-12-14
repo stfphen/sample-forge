@@ -8,18 +8,25 @@ A **local Mac app**: one person, one Mac, no sign-in, nothing uploaded anywhere.
 same way as ClipVault and the Culture Engine: a native window (`native/SampleForgeApp.swift`) around
 a local Node server (`server/server.mjs`). All audio work happens inside the window, in Web Audio.
 
+## Where it lives
+
+This repository, `stfphen/sample-forge` (private), has been Sample Forge's home since 2026-12-14,
+when it was split out of the DGTL monorepo with its history. dgtl keeps a read-only mirror at
+`apps/sample-forge`, refreshed from here by dgtl's `tools/sync-sample-forge.sh`. Make changes here.
+
 ## Run it
 
 ```bash
-cd apps/sample-forge
+git clone https://github.com/stfphen/sample-forge.git ~/Code/sample-forge
+cd ~/Code/sample-forge
 npm install
 npm run build:app          # builds "Sample Forge.app" here (gitignored)
 open "Sample Forge.app"
 ```
 
 Needs Node 22.9+ and the Xcode Command Line Tools (`xcode-select --install`). The app runs this
-folder's code in place and remembers where it is and which `node` built it. After a `git pull`
-or moving the folder, run `npm run build:app` again.
+folder's code in place: the build bakes this folder's absolute path and the `node` that built it
+into `Info.plist`. After a `git pull` or moving the folder, run `npm run build:app` again.
 
 Without the app: `./start.command` (or `npm start`) and open http://127.0.0.1:8795.
 For development, `npm run dev` serves on port 8796 with a throwaway library in `.sample-forge/`.
@@ -85,7 +92,7 @@ server/        server.mjs (HTTP + library API), build-ui.mjs (esbuild)
 lib/           library.js (references, samples, exports), paths.js
 lib/engine/    analysis, recipe, plan, sampler, graph, dsp, fft, rng, wav, spectrum: no DOM, no Node
 ui/            React page: Forge.jsx, Waveform.jsx, Visualizer.jsx, FullScreen.jsx, audio.js,
-               the analysis worker, forge.css, dgtl-tokens.css (a pinned copy of
+               the analysis worker, forge.css, dgtl-tokens.css (a pinned copy of dgtl's
                platform/app/dgtl-tokens.css)
 assets/        Manrope (OFL) and the app icon
 tests/         node --test; the render test runs Web Audio in Node via node-web-audio-api
@@ -98,8 +105,9 @@ npm test          # 45 tests: engine, visualizer bands, Web Audio render, server
 npm run build:app # then open the app for any UI or native/ change
 ```
 
-The brand test pins `ui/dgtl-tokens.css` to `platform/app/dgtl-tokens.css` while this folder is in
-the monorepo (it skips outside it), keeps `forge.css` free of hex literals, and keeps gold to the
+The brand test pins `ui/dgtl-tokens.css` to dgtl's `platform/app/dgtl-tokens.css`. It runs when
+`DGTL_REPO` points at a dgtl checkout or when this folder is dgtl's mirror at `apps/sample-forge`,
+and skips in a plain clone. It also keeps `forge.css` free of hex literals, and keeps gold to the
 primary action, the focus ring, the playhead and the eyebrow. The visualizer is monochrome for the
 same reason.
 

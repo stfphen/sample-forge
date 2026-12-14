@@ -30,7 +30,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     private let port = ProcessInfo.processInfo.environment["SAMPLE_FORGE_PORT"] ?? "8795"
     private var appURL: URL { URL(string: "http://127.0.0.1:\(port)/")! }
     /// Absolute only: the server resolves a relative SAMPLE_FORGE_DATA_DIR against
-    /// apps/sample-forge, which this side can't see, so a relative one is ignored here.
+    /// the app folder, which this side can't see, so a relative one is ignored here.
     private var dataDir: URL {
         if let dir = ProcessInfo.processInfo.environment["SAMPLE_FORGE_DATA_DIR"], !dir.isEmpty {
             let expanded = (dir as NSString).expandingTildeInPath
@@ -46,7 +46,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     }
     private var logURL: URL { dataDir.appendingPathComponent("server.log") }
 
-    /// apps/sample-forge. SAMPLE_FORGE_HOME wins, then the path baked in at
+    /// The app folder (this repo). SAMPLE_FORGE_HOME wins, then the path baked in at
     /// build time, then the folder the app bundle sits in.
     private var appRoot: URL? {
         let fm = FileManager.default
@@ -89,7 +89,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     private func startServer() -> Bool {
         guard let root = appRoot else {
             showSplash("Can't find Sample Forge",
-                       detail: "Set SAMPLE_FORGE_HOME to the apps/sample-forge folder, or rebuild the app with native/build-app.sh.")
+                       detail: "Set SAMPLE_FORGE_HOME to the Sample Forge folder, or rebuild the app with native/build-app.sh.")
             return false
         }
         guard let node = nodeBinary else {

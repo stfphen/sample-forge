@@ -4,3 +4,10 @@ ui/dist/
 Sample Forge.app/
 # Runtime data lives in ~/.sample-forge; npm run dev keeps its copy here.
 .sample-forge/
+# Rules this folder used to inherit from dgtl's root .gitignore
+.DS_Store
+._*
+*.log
+.env
+.env.*
+!.env.example
