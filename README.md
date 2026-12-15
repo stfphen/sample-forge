@@ -99,6 +99,31 @@ It's too big for most email. AirDrop it, or share it from Drive or Dropbox.
 
 The engine is pure modules shared by the page (bundled by esbuild) and the Node tests.
 
+## Open a file in it from another app
+
+Sample Forge takes an audio file the macOS way. Finder's **Open With ▸ Sample Forge**, a file
+dropped on its Dock icon, and this, from a terminal or another app, all add the file as a reference:
+
+```bash
+open -b io.dgtl.sample-forge /path/to/song.wav
+```
+
+It works whether Sample Forge is running or not: a closed app launches, loads its library, then
+takes the file. It's the same as dropping the file on the window. The file is copied into the
+library, read for tempo and key, and refused with a notice if all three slots are full, it's
+already loaded, or it isn't audio. DGTLize's "Open Sample Forge" uses this to hand over its
+current song.
+
+How it stays closed to the web: the window posts the file to `/api/references`, the endpoint the
+page uses, with the page's own session cookie and no Origin header, then tells the page. The
+server's guards are unchanged and it gains no route that takes a path. Sample Forge is listed for
+WAV, AIFF, MP3, M4A/AAC, FLAC and CAF (`native/document-types.xml`) at Alternate rank, so it shows
+up under Open With but never becomes the default app for those files.
+
+`open -b` sends the file to one app per bundle ID. If several builds share it (the installed app
+and a development build, say), macOS picks one, and not necessarily the installed app. Test a
+development build under another bundle ID, as `CLAUDE.md` describes.
+
 ## Where things live
 
 | | |
@@ -115,7 +140,8 @@ without the session cookie the page gets when it loads.
 
 ```
 native/        SampleForgeApp.swift (the window), build-app.sh (runs this folder in place),
-               build-dmg.sh (self-contained DMG to give away), make-icon.sh
+               build-dmg.sh (self-contained DMG to give away), make-icon.sh,
+               document-types.xml (the audio files it opens; both builds put it in Info.plist)
 server/        server.mjs (HTTP + library API), build-ui.mjs (esbuild)
 lib/           library.js (references, samples, exports), paths.js
 lib/engine/    analysis, recipe, plan, sampler, graph, dsp, fft, rng, wav, spectrum: no DOM, no Node
@@ -129,7 +155,7 @@ tests/         node --test; the render test runs Web Audio in Node via node-web-
 ## Checks
 
 ```bash
-npm test          # 45 tests: engine, visualizer bands, Web Audio render, server, brand
+npm test          # 48 tests: engine, visualizer bands, Web Audio render, server, brand, native
 npm run build:app # then open the app for any UI or native/ change
 npm run build:dmg # then mount it and open the app inside, for a change to what the server loads
 ```

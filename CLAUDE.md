@@ -21,6 +21,14 @@ the mirror in a dgtl PR. Never edit the mirror first: the next sync overwrites i
   them. Use `npm run dev` (port 8796, a throwaway `.sample-forge/` here), and launch a test build by
   running its binary with `SAMPLE_FORGE_PORT` (not 8795), `SAMPLE_FORGE_DATA_DIR` and
   `SAMPLE_FORGE_EXPORT_DIR` set to scratch folders. Check first that the installed app isn't running.
+- **Never test opening a file with `open -b io.dgtl.sample-forge`.** It goes to whichever registered
+  build macOS picks, usually the owner's running app. A launch from `open` gets no shell
+  environment either, so a cold one uses the live library and truncates its `server.log`. Relabel a
+  test build first: move it out of `/tmp` (LaunchServices won't launch apps there), then use
+  PlistBuddy to give it its own `CFBundleIdentifier` and an `LSEnvironment` with a free
+  `SAMPLE_FORGE_PORT` and scratch `SAMPLE_FORGE_DATA_DIR`/`SAMPLE_FORGE_EXPORT_DIR`. Re-sign it
+  (`codesign --force --sign -`), `lsregister -f` it, `open -b` that ID, and `lsregister -u` it
+  when done.
 - **Nothing leaves the Mac.** Reference audio is read and rendered locally; nothing is uploaded, and
   the app has no keys or accounts. The server listens on 127.0.0.1 only, behind Host, Origin and
   session-cookie checks.
@@ -43,7 +51,7 @@ the mirror in a dgtl PR. Never edit the mirror first: the next sync overwrites i
 
 Report the exact commands and their output:
 
-- `npm test`, with the pass count (45; the token-drift test skips without `DGTL_REPO`). Run
+- `npm test`, with the pass count (48; the token-drift test skips without `DGTL_REPO`). Run
   `DGTL_REPO=~/dgtl-main npm test` when you change `ui/dgtl-tokens.css`.
 - For a UI or `native/` change, also run `npm run build:app` and open the built app (the safe way,
   above). For a change to what the server loads, also run `npm run build:dmg` and open the app
